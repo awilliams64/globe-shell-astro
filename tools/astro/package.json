@@ -1,0 +1,7 @@
+{
+  "name": "astro-bundle",
+  "private": true,
+  "description": "Rebuilds src/vendor/astro.bundle.js: the Astro web components this page uses, bundled into one script",
+  "scripts": { "build": "node build.mjs && cp astro.bundle.js ../../src/vendor/ && cp node_modules/@astrouxds/astro-web-components/dist/astro-web-components/astro-web-components.css ../../src/vendor/" },
+  "devDependencies": { "@astrouxds/astro-web-components": "8.0.1", "esbuild": "0.24.2" }
+}

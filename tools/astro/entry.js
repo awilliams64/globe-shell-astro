@@ -1,0 +1,14 @@
+const C='@astrouxds/astro-web-components/components/';
+import {defineCustomElement as gsb} from '@astrouxds/astro-web-components/components/rux-global-status-bar.js';
+import {defineCustomElement as cls} from '@astrouxds/astro-web-components/components/rux-classification-marking.js';
+import {defineCustomElement as clk} from '@astrouxds/astro-web-components/components/rux-clock.js';
+import {defineCustomElement as ctn} from '@astrouxds/astro-web-components/components/rux-container.js';
+import {defineCustomElement as btn} from '@astrouxds/astro-web-components/components/rux-button.js';
+import {defineCustomElement as seg} from '@astrouxds/astro-web-components/components/rux-segmented-button.js';
+import {defineCustomElement as chk} from '@astrouxds/astro-web-components/components/rux-checkbox.js';
+import {defineCustomElement as sw} from '@astrouxds/astro-web-components/components/rux-switch.js';
+import {defineCustomElement as sl} from '@astrouxds/astro-web-components/components/rux-slider.js';
+import {defineCustomElement as st} from '@astrouxds/astro-web-components/components/rux-status.js';
+import {defineCustomElement as mon} from '@astrouxds/astro-web-components/components/rux-monitoring-icon.js';
+import {defineCustomElement as ic} from '@astrouxds/astro-web-components/components/rux-icon.js';
+[gsb,cls,clk,ctn,btn,seg,chk,sw,sl,st,mon,ic].forEach(f=>f());
