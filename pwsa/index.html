@@ -43,6 +43,7 @@ body{background:var(--color-background-base-default);color:var(--color-text-prim
 .app>rux-classification-marking{flex:none}
 rux-global-status-bar{flex:none}
 .gsb-right{display:flex;align-items:center;gap:var(--spacing-4)}
+.gsb-clocks{display:flex;align-items:center;gap:var(--spacing-4)}
 .workspace{flex:1;min-height:0;display:grid;grid-template-columns:var(--side-l) minmax(0,1fr) var(--side-r);gap:var(--gap);
   padding:var(--gap) max(var(--gap),env(safe-area-inset-right,0px)) var(--gap) max(var(--gap),env(safe-area-inset-left,0px))}
 .side{display:flex;flex-direction:column;gap:var(--gap);min-height:0;overflow:auto;scrollbar-width:thin}
@@ -113,7 +114,10 @@ rux-global-status-bar{flex:none}
 <div class="app">
   <rux-classification-marking classification="unclassified"></rux-classification-marking>
   <rux-global-status-bar app-domain="PWSA" app-name="Constellation" app-version="1.0" username="Notional data">
-    <rux-clock></rux-clock>
+    <div class="gsb-clocks">
+      <rux-clock aria-label="UTC time"></rux-clock>
+      <rux-clock id="localClock" hide-date aria-label="Local time"></rux-clock>
+    </div>
     <div class="gsb-right" slot="right-side" id="gsbMon"></div>
   </rux-global-status-bar>
 
@@ -573,6 +577,8 @@ window.VIZ=API;
 
 buildSats();
 S.cam.q=qLook(HOME[0],HOME[1]);
+// Global Status Bar: second clock in the viewer's own time zone
+{const lc=$('#localClock');try{lc.timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';}catch(_){}}
 resize();readTokens();setPP();toggleBtn($('#loopb'),S.loop);setFollow(false);frame();requestAnimationFrame(loop);
 })();
 
