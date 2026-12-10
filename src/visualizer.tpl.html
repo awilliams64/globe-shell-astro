@@ -37,7 +37,7 @@ rux-global-status-bar{flex:none}
 .timeline{flex:none}
 .tl{display:flex;align-items:center;gap:var(--spacing-3);flex-wrap:wrap}
 .tl rux-slider{flex:1;min-width:160px}
-.tl .readout{font-family:var(--mono);font-size:var(--font-body-1-font-size);font-variant-numeric:tabular-nums;color:var(--color-text-primary);min-width:8.5ch;text-align:right}
+.tl .readout{font-family:var(--mono);font-size:var(--font-body-1-font-size);font-variant-numeric:tabular-nums;color:var(--color-text-primary);min-width:23ch;text-align:right}
 .tl .lbl{font-size:var(--font-body-3-font-size);color:var(--color-text-secondary)}
 .hint{font-size:var(--font-body-3-font-size);color:var(--color-text-placeholder);margin:var(--spacing-2) 0 0}
 /* container content */
@@ -72,6 +72,29 @@ rux-global-status-bar{flex:none}
 .sel-head .id{font-family:var(--mono);font-size:var(--font-heading-5-font-size,1rem);font-weight:500}
 .sel-head .kind{color:var(--color-text-secondary);font-size:var(--font-body-3-font-size)}
 .empty{margin:0;color:var(--color-text-placeholder);font-size:var(--font-body-2-font-size)}
+/* UI kit used by the sim module */
+.ui-row{display:flex;gap:var(--spacing-2);flex-wrap:wrap}
+.ui-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-3) var(--spacing-2)}
+.ui-h{font-size:var(--font-body-3-font-size);color:var(--color-text-secondary);margin-top:var(--spacing-1)}
+.ui-note{margin:0;font-size:var(--font-body-3-font-size);color:var(--color-text-secondary);line-height:1.4}
+.ui-status{margin:0;font-size:var(--font-body-3-font-size);color:var(--color-text-secondary);min-height:1em}
+.ui-status.err{color:var(--color-text-error)}
+.ui-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ui-ta{width:100%;min-height:72px;resize:vertical;font:var(--font-body-3-font-size)/1.35 var(--mono);color:var(--color-text-primary);background:var(--color-background-base-default);
+  border:1px solid var(--color-border-interactive-muted);border-radius:var(--radius-base);padding:var(--spacing-2)}
+.ui-ta::placeholder{color:var(--color-text-placeholder)}
+.ui-ta:focus{outline:1px solid var(--color-border-focus-default);outline-offset:1px}
+.ui-list{display:flex;flex-direction:column;gap:var(--spacing-1)}
+.ui-item{display:grid;grid-template-columns:auto 1fr auto;gap:0 var(--spacing-2);align-items:center;padding:var(--spacing-2);border-radius:var(--radius-base);cursor:pointer;
+  border:1px solid transparent;color:var(--color-text-primary)}
+.ui-item:hover{background:var(--color-background-surface-hover)}
+.ui-item[aria-pressed="true"]{background:var(--color-background-surface-selected);border-color:var(--color-border-interactive-default)}
+.ui-item:focus-visible{outline:1px solid var(--color-border-focus-default)}
+.ui-item .sw{width:10px;height:10px;border-radius:50%}
+.ui-item b{font-weight:500;font-size:var(--font-body-2-font-size);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ui-item small{grid-column:2;font:var(--font-body-3-font-size) var(--mono);color:var(--color-text-secondary)}
+.ui-item rux-button{grid-row:1/3;grid-column:3}
+#leftSlot{display:flex;flex-direction:column;gap:var(--spacing-3)}
 .slot{border:1px dashed var(--color-border-interactive-muted);border-radius:var(--radius-base);padding:var(--spacing-4) var(--spacing-3);text-align:center;font-size:var(--font-body-2-font-size);color:var(--color-text-placeholder)}
 @media (max-width:1100px){:root{--side-l:280px;--side-r:300px}}
 @media (max-width:900px){
@@ -118,7 +141,7 @@ rux-global-status-bar{flex:none}
     <section class="view" aria-label="Globe view">
       <div class="stage">
         <canvas id="world" aria-hidden="true"></canvas>
-        <canvas id="globe" aria-label="Interactive globe. Click to place a focus point."></canvas>
+        <canvas id="globe" aria-label="Interactive globe with satellites. Click a satellite to track it, or the globe to place a focus point."></canvas>
         <div class="cam-tools">
           <rux-segmented-button id="pivotSeg" size="small" aria-label="Camera pivot"></rux-segmented-button>
           <rux-button id="north" secondary size="small" icon="navigation" title="Level the view with north up">North up</rux-button>
@@ -134,9 +157,10 @@ rux-global-status-bar{flex:none}
           <rux-button id="loopb" icon="repeat" icon-only aria-label="Loop playback" title="Loop playback"></rux-button>
           <rux-segmented-button id="spdSeg" size="small" aria-label="Playback speed"></rux-segmented-button>
           <rux-slider id="scrub" min="0" max="1000" step="1" value="0" aria-label="Scenario time"></rux-slider>
-          <span class="lbl">Scenario</span><span class="readout" id="tclock">T+00:00</span>
+          <rux-button id="nowb" secondary size="small" title="Jump to the current time at real-time speed">Now</rux-button><span class="readout" id="tclock"></span>
         </div>
-        <p class="hint">Drag to rotate · Shift-drag to roll · Scroll to zoom · Click to place a focus point · Double-click to reset</p>
+        <p class="hint" id="win"></p>
+        <p class="hint">Drag to rotate · Shift-drag to roll · Scroll to zoom · Click a satellite to track it · Double-click to reset</p>
       </rux-container>
     </section>
 
@@ -150,7 +174,7 @@ rux-global-status-bar{flex:none}
         <dl class="kv" id="camInfo"></dl>
       </rux-container>
       <rux-container>
-        <div slot="header">Details</div>
+        <div slot="header">Satellites</div>
         <div class="slot" id="rightSlot">Lists and detail panels go here</div>
       </rux-container>
     </aside>
@@ -165,7 +189,8 @@ __ASTRO_JS__
 <script>
 (()=>{
 const RE=6371, D2R=Math.PI/180, R2D=180/Math.PI;
-const DUR=1800;               // scenario length, seconds (placeholder until a scenario sets it)
+let DUR=86400;               // time window length, seconds (S.epoch is its UTC start, ms)
+const HOUR=3600e3;
 const HOME=[35,-100];         // default view: lat, lon
 const $=s=>document.querySelector(s);
 const WORLD_RAW="__WORLD__";
@@ -178,9 +203,11 @@ const WORLD_LO=WORLD.map(a=>{const out=[a[0],a[1],a[2]];let lx=a[0],ly=a[1],lz=a
   for(let i=3;i<a.length;i+=3){if(a[i]*lx+a[i+1]*ly+a[i+2]*lz<c||i===a.length-3){out.push(a[i],a[i+1],a[i+2]);lx=a[i];ly=a[i+1];lz=a[i+2];}}return new Float32Array(out);}).filter(a=>a.length>3);
 
 /* ---------- state ---------- */
-const S={t:0,playing:!matchMedia('(prefers-reduced-motion: reduce)').matches,loop:true,speed:30,
+const S={t:0,playing:!matchMedia('(prefers-reduced-motion: reduce)').matches,loop:true,speed:60,
   focus:null,follow:false,grat:true,coast:true,
   cam:{q:[1,0,0,0],d:60000,pivot:'earth',T:[0,0,0],fov:18*D2R,vel:null,qTarget:null}};
+// scenario clock: starts at the current UTC hour and runs a 24 h window; S.t is seconds into it
+S.epoch=Math.floor(Date.now()/HOUR)*HOUR;S.t=(Date.now()-S.epoch)/1000;
 
 /* ---------- vector helpers ---------- */
 const llv=(lat,lon,h=0)=>{const r=RE+h,la=lat*D2R,lo=lon*D2R;return[r*Math.cos(la)*Math.cos(lo),r*Math.cos(la)*Math.sin(lo),r*Math.sin(la)];};
@@ -192,13 +219,15 @@ const toLL=p=>{const n=norm(p);return[Math.asin(p[2]/n)*R2D,Math.atan2(p[1],p[0]
 const pad=(n,w=2)=>String(n).padStart(w,'0');
 const fmtT=t=>{t=Math.max(0,Math.round(t));return`${pad(Math.floor(t/60))}:${pad(t%60)}`;};
 const fmtN=n=>n.toLocaleString('en-US',{maximumFractionDigits:0});
+const fmtUTC=ms=>new Date(ms).toISOString().slice(0,19).replace('T',' ')+' UTC';
 const fmtLL=(la,lo)=>`${Math.abs(la).toFixed(2)}°${la>=0?'N':'S'} ${Math.abs(lo).toFixed(2)}°${lo>=0?'E':'W'}`;
 
 /* ---------- theme tokens ---------- */
 let C={};
 // canvas colors come from Astro design tokens (they switch with the light-theme class on body)
 const TOK={bg:'background-base-default',globe:'background-base-header',line:'border-interactive-muted',grat:'border-interactive-muted',
-  coast:'text-secondary',ink:'text-primary',muted:'text-secondary',sel:'text-primary',accent:'text-interactive-default'};
+  coast:'text-secondary',ink:'text-primary',muted:'text-secondary',sel:'text-primary',accent:'text-interactive-default',
+  c1:'data-visualization-3',c2:'data-visualization-1',c3:'data-visualization-2',c4:'data-visualization-8',c5:'data-visualization-5',c6:'data-visualization-4'};
 function readTokens(){const cs=getComputedStyle(document.body);
   Object.entries(TOK).forEach(([k,v])=>C[k]=cs.getPropertyValue('--color-'+v).trim());
   staticDirty=true;}
@@ -229,7 +258,7 @@ function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(DPRMAX,window.
   cv.width=stat.width=Math.round(W*DPR);cv.height=stat.height=Math.round(H*DPR);staticDirty=true;}
 function setCam(){const c=S.cam;CR=qrot(c.q,[1,0,0]);CU=qrot(c.q,[0,1,0]);CB=qrot(c.q,[0,0,1]);
   E=[c.T[0]+CB[0]*c.d,c.T[1]+CB[1]*c.d,c.T[2]+CB[2]*c.d];let n=norm(E);
-  if(n<RE+250){E=E.map(v=>v/n*(RE+250));n=RE+250;}
+  if(n<RE+1){E=E.map(v=>v/n*(RE+1));n=RE+1;}
   EH=[E[0]/n,E[1]/n,E[2]/n];EE=n*n;
   const wide=W>860;CX=wide?W/2+20:W/2;CY=H/2;F=(Math.min(W,H)/2)/Math.tan(c.fov/2);
   RPX=F*Math.tan(Math.asin(Math.min(0.9999,RE/n)));}
@@ -237,7 +266,7 @@ function setCam(){const c=S.cam;CR=qrot(c.q,[1,0,0]);CU=qrot(c.q,[0,1,0]);CB=qro
 function proj(x,y,z,out){
   const vx=x-E[0],vy=y-E[1],vz=z-E[2];
   const zc=-(vx*CB[0]+vy*CB[1]+vz*CB[2]);
-  if(zc<1){out[0]=out[1]=-1e5;out[2]=0;out[3]=1;return out;}
+  if(zc<1e-4){out[0]=out[1]=-1e5;out[2]=0;out[3]=1;return out;}
   out[0]=CX+F*(vx*CR[0]+vy*CR[1]+vz*CR[2])/zc;out[1]=CY-F*(vx*CU[0]+vy*CU[1]+vz*CU[2])/zc;
   out[2]=x*EH[0]+y*EH[1]+z*EH[2];
   const a=vx*vx+vy*vy+vz*vz,b=2*(E[0]*vx+E[1]*vy+E[2]*vz),c=EE-RE*RE,disc=b*b-4*a*c;
@@ -254,6 +283,11 @@ function updateCam(fp){const c=S.cam;
   if(c.vel&&!drag){c.q=qnorm(qmul(c.q,qaxis(c.vel.axis,c.vel.ang)));c.vel.ang*=0.9;if(Math.abs(c.vel.ang)<2e-4)c.vel=null;}
   if(c.qTarget){c.q=qslerp(c.q,c.qTarget,0.1);const d=Math.abs(c.q[0]*c.qTarget[0]+c.q[1]*c.qTarget[1]+c.q[2]*c.qTarget[2]+c.q[3]*c.qTarget[3]);if(d>0.99999)c.qTarget=null;}
   else if(S.follow&&fp&&c.pivot==='earth'&&!drag&&!c.vel){const[la,lo]=toLL(fp);c.q=qslerp(c.q,qLook(Math.max(-60,Math.min(70,la)),lo),0.05);}
+  // tracked entity: carry the pivot with a moving focus and turn the view with its local vertical (Cesium-style tracking)
+  if(c.pivot==='focus'&&fp&&c.fpPrev){const d=[fp[0]-c.fpPrev[0],fp[1]-c.fpPrev[1],fp[2]-c.fpPrev[2]];
+    if(norm(d)>0&&norm(d)<2000){c.T=c.T.map((v,i)=>v+d[i]);const a=unit(c.fpPrev),b=unit(fp),ax=cross(a,b),s=norm(ax);
+      if(s>1e-12)c.q=qnorm(qmul(qaxis(unit(ax),Math.atan2(s,dot(a,b))),c.q));}}
+  c.fpPrev=fp?fp.slice():null;
   const tgt=c.pivot==='focus'&&fp?fp:[0,0,0];c.T=c.T.map((v,i)=>v+(tgt[i]-v)*0.12);}
 const P=[0,0,0,0];
 
@@ -286,7 +320,7 @@ let hits=[]; // clickable screen targets: {x,y,f} where f becomes S.focus when c
 
 /* ---------- frame ---------- */
 function frame(){
-  const t=S.t,fp=S.focus?S.focus.p:null;
+  const t=S.t;if(S.focus&&S.focus.pos){const p=S.focus.pos(t);if(p)S.focus.p=p;}const fp=S.focus?S.focus.p:null;
   updateCam(fp);setCam();
   const key=[...S.cam.q.map(v=>v.toFixed(5)),...E.map(v=>v.toFixed(1)),W,H].join();
   const nowT=performance.now();
@@ -296,7 +330,7 @@ function frame(){
   hits=[];
   LAYERS.forEach(fn=>{try{fn(g,t,API);}catch(err){console.error(err);}});
   // focus marker
-  if(fp){proj(fp[0],fp[1],fp[2],P);if(!P[3]){g.strokeStyle=C.accent;g.lineWidth=1.5;g.beginPath();g.arc(P[0],P[1],8,0,Math.PI*2);g.stroke();
+  if(fp&&!S.focus.simId){proj(fp[0],fp[1],fp[2],P);if(!P[3]){g.strokeStyle=C.accent;g.lineWidth=1.5;g.beginPath();g.arc(P[0],P[1],8,0,Math.PI*2);g.stroke();
     g.fillStyle=C.accent;g.beginPath();g.arc(P[0],P[1],2.5,0,Math.PI*2);g.fill();
     label(g,S.focus.name||'Focus',P[0]+11,P[1]-8,C.ink,11,true);}}
   updateUI();
@@ -307,16 +341,20 @@ function label(g,txt,x,y,col,size,bold){g.font=`${bold?500:400} ${size}px "Robot
 /* ---------- side panels ---------- */
 let lastUI=0,lastFocusHtml='',lastCamHtml='';
 function updateUI(){
-  $('#tclock').textContent='T+'+fmtT(S.t);
+  $('#tclock').textContent=fmtUTC(S.epoch+S.t*1000);
   if(!scrubbing){const v=Math.round(S.t/DUR*1000);if(scrub.value!==v)scrub.value=v;}
   const now=performance.now();if(now-lastUI<200)return;lastUI=now;
   let fh;
   if(S.focus){const[la,lo]=toLL(S.focus.p);
     fh=`<div class="stack"><div class="sel-head"><div style="flex:1;min-width:0"><div class="id">${S.focus.name||'Focus point'}</div><div class="kind">${S.focus.kind||'Surface point'}</div></div>
       <rux-button id="clearFocus" secondary size="small" icon="close" icon-only aria-label="Clear focus" title="Clear focus"></rux-button></div>
-      <dl class="kv"><dt>Position</dt><dd>${fmtLL(la,lo)}</dd></dl></div>`;}
+      <dl class="kv" id="focusKv"></dl></div>`;}
   else fh=`<p class="empty">No focus. Click the globe to place a focus point.</p>`;
   if(fh!==lastFocusHtml){$('#focus').innerHTML=fh;lastFocusHtml=fh;}
+  // live rows: position plus whatever the focused entity reports (altitude, speed, period...)
+  if(S.focus){const kv=$('#focusKv');if(kv){const[la,lo]=toLL(S.focus.p);
+    const rows=[[S.focus.simId?'Sub-satellite point':'Position',fmtLL(la,lo)],...(S.focus.info?S.focus.info(S.t):[])];
+    kv.innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');}}
   const sub=toLL(E),c=S.cam;
   const ch=`<dt>Sub-camera point</dt><dd>${fmtLL(sub[0],sub[1])}</dd><dt>Altitude</dt><dd>${fmtN(sub[2])} km</dd><dt>Pivot</dt><dd>${c.pivot==='earth'?'Earth center':'Focus'}</dd>`;
   if(ch!==lastCamHtml){$('#camInfo').innerHTML=ch;lastCamHtml=ch;}
@@ -333,15 +371,19 @@ const setPP=()=>{const b=$('#pp');b.icon=S.playing?'pause':'play-arrow';b.setAtt
 $('#pp').addEventListener('click',()=>{if(!S.playing&&S.t>=DUR)S.t=0;S.playing=!S.playing;setPP();});
 $('#restart').addEventListener('click',()=>{S.t=0;lastUI=0;});
 $('#loopb').addEventListener('click',()=>{S.loop=!S.loop;toggleBtn($('#loopb'),S.loop);});
-const SPEEDS=[10,30,60,120];
+const SPEEDS=[1,10,60,300,900,3600];
 segInit($('#spdSeg'),SPEEDS.map(v=>[v,'×'+v]),S.speed,v=>S.speed=v);
+const setSpeed=v=>{S.speed=v;$('#spdSeg').data=SPEEDS.map(x=>({label:'×'+x,selected:x===v}));};
+$('#nowb').addEventListener('click',()=>jumpNow());
+const showWindow=()=>{$('#win').textContent=`Time window ${fmtUTC(S.epoch).slice(0,16)} to ${fmtUTC(S.epoch+DUR*1000).slice(0,16)} UTC`;};
 let scrubbing=false;const scrub=$('#scrub');
 scrub.addEventListener('pointerdown',()=>scrubbing=true);window.addEventListener('pointerup',()=>scrubbing=false);
 scrub.addEventListener('ruxinput',()=>{scrubbing=true;S.t=+scrub.value/1000*DUR;lastUI=0;});
 scrub.addEventListener('ruxchange',()=>{S.t=+scrub.value/1000*DUR;scrubbing=false;});
 const setFollow=v=>{S.follow=v;toggleBtn($('#follow'),v);};
 $('#follow').addEventListener('click',()=>setFollow(!S.follow));
-const DLIM=()=>S.cam.pivot==='focus'?[1500,250000]:[RE+900,250000];
+// zoom limits: right down to 20 m on a tracked satellite, 50 km above a surface point, 900 km above the surface around Earth
+const DLIM=()=>S.cam.pivot==='focus'?[S.focus&&S.focus.simId?0.02:50,250000]:[RE+900,250000];
 const setD=d=>{const[a,b]=DLIM();S.cam.d=Math.max(a,Math.min(b,d));};
 $('#zin').addEventListener('click',()=>setD(S.cam.d/1.3));
 $('#zout').addEventListener('click',()=>setD(S.cam.d*1.3));
@@ -400,17 +442,50 @@ function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
   requestAnimationFrame(loop);
   try{frame();}catch(err){console.error(err);if(!S.cam.q.every(Number.isFinite)){S.cam.q=qLook(HOME[0],HOME[1]);S.cam.T=[0,0,0];S.cam.vel=S.cam.qTarget=null;}}}
 
+/* ---------- UI kit: Astro controls for scenario modules ---------- */
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+const UI={
+  button:(label,fn,o={})=>{const b=el('rux-button',null,label);b.size='small';if(!o.primary)b.secondary=true;b.addEventListener('click',fn);return b;},
+  row:(...k)=>{const d=el('div','ui-row');d.append(...k);return d;},
+  grid:(...k)=>{const d=el('div','ui-grid');d.append(...k);return d;},
+  heading:t=>el('div','ui-h',t), note:t=>el('p','ui-note',t), status:t=>el('p','ui-status',t),
+  textarea:(ph,rows)=>{const a=el('textarea','ui-ta');a.placeholder=ph;a.rows=rows||4;a.spellcheck=false;a.setAttribute('aria-label',ph);return a;},
+  toggle:(label,on,fn)=>{const s=el('rux-switch');s.label=label;s.checked=on;s.addEventListener('ruxchange',()=>fn(!!s.checked));return s;},
+  file:(label,accept,fn)=>{const w=el('span'),i=el('input','ui-file'),b=el('rux-button',null,label);b.size='small';b.secondary=true;
+    i.type='file';i.accept=accept;i.onchange=()=>{const f=i.files&&i.files[0];if(f)fn(f);i.value='';};b.addEventListener('click',()=>i.click());w.append(b,i);return w;},
+  list:()=>el('div','ui-list'),
+  item:({title,sub,swatch,selected,onclick,onremove})=>{const b=el('div','ui-item');b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-pressed',!!selected);
+    const sw=el('i','sw');sw.style.background=`var(--color-${{c1:'data-visualization-3',c2:'data-visualization-1',c3:'data-visualization-2',c4:'data-visualization-8',c5:'data-visualization-5',c6:'data-visualization-4'}[swatch]})`;
+    const x=el('rux-button');x.size='small';x.secondary=true;x.borderless=true;x.icon='close';x.iconOnly=true;x.title='Remove';x.setAttribute('aria-label','Remove '+title);
+    x.addEventListener('click',e=>{e.stopPropagation();onremove();});b.append(sw,el('b',null,title),x,el('small',null,sub));
+    b.addEventListener('click',onclick);b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();onclick();}};return b;}
+};
+
 /* ---------- public API for scenario code ---------- */
-const API={S,C:()=>C,RE,DUR,llv,toLL,dot,norm,unit,cross,proj,unproj,label,hits:()=>hits,
+const API={S,C:()=>C,RE,dur:()=>DUR,llv,toLL,dot,norm,unit,cross,proj,unproj,label,hits:()=>hits,
   addLayer:fn=>{LAYERS.push(fn);return fn;},removeLayer:fn=>{const i=LAYERS.indexOf(fn);if(i>=0)LAYERS.splice(i,1);},
   setFocus,flyTo:(lat,lon)=>{S.cam.vel=null;S.cam.qTarget=qLook(lat,lon);setFollow(false);},
   slots:{left:$('#leftSlot'),right:$('#rightSlot')}};
+// clock, camera and panel hooks used by the sim module (src/sim.js)
+function setWindow(startMs,durSec){S.epoch=startMs;DUR=durSec;S.t=Math.min(Math.max(0,S.t),DUR);showWindow();lastUI=0;}
+function jumpNow(){const now=Date.now();if(now<S.epoch||now>S.epoch+DUR*1000)S.epoch=Math.floor(now/HOUR)*HOUR;
+  S.t=(now-S.epoch)/1000;setSpeed(1);S.playing=true;setPP();showWindow();lastUI=0;}
+Object.assign(API,{epoch:()=>S.epoch,simDate:()=>new Date(S.epoch+S.t*1000),setWindow,jumpNow,follow:setFollow,ui:UI,
+  camera:()=>({E,CB,CR,CU,F,W,H}),
+  pxPerKm:p=>{const zc=-((p[0]-E[0])*CB[0]+(p[1]-E[1])*CB[1]+(p[2]-E[2])*CB[2]);return zc>1e-4?F/zc:0;}});
 window.VIZ=API;
 
 S.cam.q=qLook(HOME[0],HOME[1]);
 // Global Status Bar: second clock in the viewer's own time zone
 {const lc=$('#localClock');try{lc.timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';}catch(_){}}
-resize();readTokens();setPP();toggleBtn($('#loopb'),S.loop);setFollow(false);frame();requestAnimationFrame(loop);
+showWindow();resize();readTokens();setPP();toggleBtn($('#loopb'),S.loop);setFollow(false);frame();requestAnimationFrame(loop);
 })();
 
+</script>
+
+<script>
+__SATJS__
+</script>
+<script>
+__SIMJS__
 </script>
