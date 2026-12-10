@@ -2,7 +2,7 @@
 
 **UNCLASSIFIED · Prototype**
 
-An interactive globe and interface shell built on the [Astro UX Design System](https://www.astrouxds.com/): classification banners, Global Status Bar with UTC clock, `rux-container` panels and Astro controls, with every color taken from Astro design tokens. It runs a real UTC clock and propagates satellites with SGP4, with orbit paths, ground tracks and wireframe 3D models. Dark theme is the default; a switch turns on Astro's light theme. A version without Astro lives in the `globe-shell` repo.
+An interactive globe and interface shell built on the [Astro UX Design System](https://www.astrouxds.com/): classification banners, Global Status Bar with UTC clock, `rux-container` panels and Astro controls, with every color taken from Astro design tokens. Dark theme is the default; a switch turns on Astro's light theme. A version without Astro lives in the `globe-shell` repo.
 
 The page is a single self-contained HTML file (`index.html`) with no server required. Open it in a browser, or serve it with GitHub Pages. Only the Roboto fonts load from Google Fonts; without them it falls back to system fonts.
 
@@ -10,21 +10,10 @@ The page is a single self-contained HTML file (`index.html`) with no server requ
 
 - **Globe:** perspective-projected Earth with graticule and Natural Earth 50m coastlines and borders (coarse outlines while moving, full detail when still).
 - **Camera:** quaternion orbit camera with tumble, roll, zoom, inertia, north-up leveling, Orbit Earth / Orbit focus pivot, and Follow.
-- **Focus:** click the globe to drop a focus point, or a satellite to track it; the right panel shows its position. Scenario layers can register their own clickable targets.
+- **Focus:** click the globe to drop a focus point; the right panel shows its position. Scenario layers can register their own clickable targets.
 - **Interface shell:** Astro classification banners and Global Status Bar (app name, UTC clock, an empty right-side slot), a left column with Display and Scenario panels, a right column with Focus, Camera and Details panels, a timeline panel (restart, play/pause, loop, speed, scrubber, T+ clock), and camera tool buttons over the globe. The Scenario and Details panels are empty slots for new content.
 - **Theming:** Astro dark theme by default; the Light theme switch applies Astro's `light-theme` class.
 - **Phone layout:** below 900 px the globe comes first and the panels stack under it; the status bar hides its clock below 640 px.
-
-## Clock, orbits and 3D models
-
-The shell runs on real time and propagates satellites with SGP4, the model used for public two-line elements (TLEs).
-
-- **Clock:** the scenario starts at the current UTC hour and spans a 24-hour window. The timeline shows the simulation time in UTC; **Now** jumps to the current time at real-time speed (×1), and the multiplier goes up to ×3600. The Earth turns under the satellites using Greenwich sidereal time.
-- **Propagation:** [satellite.js](https://github.com/shashwatak/satellite-js) 7.1.0 (MIT), the SGP4 parts only, bundled as `src/vendor/satellite.bundle.js`. Paste TLEs (two lines, with an optional name line) or CelesTrak OMM JSON, or load a `.txt`/`.tle`/`.json` file. Elements more than 30 days from the time window are flagged, since SGP4 drifts the further it runs from the element epoch.
-- **Sample orbits:** five notional satellites (ISS-like LEO, sun-synchronous, GPS-like MEO, GEO at 105°W, Molniya), with their element epoch set to the start of the time window. They are not real objects.
-- **Orbit paths and ground tracks:** each satellite's orbit is drawn for one period around the current time; ground tracks show the sub-satellite path half a period back (dashed) and one period ahead (solid), capped at 6 hours.
-- **Tracking:** click a satellite on the globe or in the Satellites list to track it. The focus panel shows its sub-satellite point, altitude, speed, period, inclination, eccentricity and element epoch. With **Orbit focus** the camera rides along with the satellite and turns with its local vertical, and you can zoom in to about 20 m.
-- **3D models:** satellites are drawn as wireframe models oriented with +X along the velocity and +Y away from Earth. The built-in model is a generic bus with two solar wings, a nadir sensor and a zenith dish. **Load glTF / GLB** replaces it with your own model (`.glb`, or `.gltf` with embedded buffers); its triangles are reduced to border and crease edges. Models are drawn at real size up close and at least 36 px across when zoomed out (like Cesium's minimum pixel size); with more than 40 satellites only the tracked one gets a model.
 
 ## PWSA Constellation (Astro UXDS)
 
@@ -66,16 +55,7 @@ VIZ.flyTo(40, 130);
 VIZ.slots.left.innerHTML = '…';                   // Scenario / Details panel placeholders (rux-container bodies)
 ```
 
-Other members: `S` (state: `t` seconds into the time window, `epoch` its UTC start in ms, `playing`, `focus`, `cam`), `dur()`, `epoch()`, `simDate()`, `setWindow`, `jumpNow`, `RE`, `toLL`, `unproj`, `camera()`, `pxPerKm(p)`, vector helpers (`dot`, `norm`, `unit`, `cross`), `setFocus`, `follow`, `removeLayer`, and `ui` (panel controls that match this page's style). A focus object can carry `pos(t)` to move with time and `info(t)` for extra rows in the focus panel. The home view (`HOME`) is a constant at the top of the script.
-
-The sim module is also scriptable through `VIZ.sim`:
-
-```js
-VIZ.sim.loadElements(tleText, 'my-catalog');      // TLEs or OMM JSON
-VIZ.setWindow(Date.UTC(2026, 11, 10, 0, 0), 2 * 86400);  // time window: start (UTC ms) and length (s)
-VIZ.jumpNow();                                    // current time at ×1
-const t = VIZ.simDate();                          // current simulation time as a Date
-```
+Other members: `S` (state: `t`, `playing`, `focus`, `cam`), `DUR`, `RE`, `toLL`, `unproj`, vector helpers (`dot`, `norm`, `unit`, `cross`), `setFocus`, `removeLayer`. Scenario length (`DUR`) and the home view (`HOME`) are constants at the top of the script.
 
 ## Editing
 
@@ -86,5 +66,3 @@ python3 build.py
 ```
 
 `build.py` injects the Astro vendor files from `src/vendor` and the coastline and border outlines from `src/world-outlines.txt` (Natural Earth 50m via the `world-atlas` package), so `index.html` stays a single file.
-
-The satellite features live in `src/sim.js`, which talks to the page only through `window.VIZ`. To update satellite.js, change the version in `tools/satellite/package.json`, then run `npm install` and `npm run build` there, and `python3 build.py`.

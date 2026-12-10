@@ -1,7 +1,0 @@
-{
-  "name": "satellite-bundle",
-  "private": true,
-  "description": "Rebuilds src/vendor/satellite.bundle.js: the SGP4 parts of satellite.js as one script that defines window.satellite",
-  "scripts": { "build": "esbuild entry.js --bundle --minify --format=iife --global-name=satellite --legal-comments=none --outfile=../../src/vendor/satellite.bundle.js" },
-  "devDependencies": { "satellite.js": "7.1.0", "esbuild": "0.24.2" }
-}

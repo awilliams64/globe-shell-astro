@@ -6,8 +6,6 @@ Injected at build time so index.html stays a single self-contained file:
   __ASTRO_CSS__  src/vendor/astro-web-components.css  (Astro base styles and design tokens)
   __ASTRO_JS__   src/vendor/astro.bundle.js           (the Astro web components this page uses)
   __WORLD__      src/world-outlines.txt               (Natural Earth 50m via world-atlas)
-  __SATJS__      src/vendor/satellite.bundle.js       (satellite.js 7.1.0 SGP4, MIT; rebuild with tools/satellite)
-  __SIMJS__      src/sim.js                           (clock, propagation, orbit paths, ground tracks, 3D models)
 
 Usage: python3 build.py
 """
@@ -19,7 +17,7 @@ HEAD = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Globe shell: interactive globe and interface base for new visualizers, with a UTC clock, SGP4 orbit propagation and 3D satellite models, built on the Astro UX Design System. Unclassified.">
+<meta name="description" content="Globe shell: interactive globe and interface base for new visualizers, built on the Astro UX Design System. Unclassified.">
 </head>
 <body>
 """
@@ -32,8 +30,6 @@ def main():
         "__ASTRO_CSS__": (src / "vendor" / "astro-web-components.css").read_text(encoding="utf-8"),
         "__ASTRO_JS__": (src / "vendor" / "astro.bundle.js").read_text(encoding="utf-8").replace("</script", "<\\/script"),
         "__WORLD__": (src / "world-outlines.txt").read_text(encoding="utf-8").strip(),
-        "__SATJS__": (src / "vendor" / "satellite.bundle.js").read_text(encoding="utf-8").replace("</script", "<\\/script"),
-        "__SIMJS__": (src / "sim.js").read_text(encoding="utf-8").replace("</script", "<\\/script"),
     }
     for key, val in parts.items():
         assert key in tpl, f"template is missing the {key} placeholder"
